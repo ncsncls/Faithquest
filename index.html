@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FaithQuest - Main Menu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background-image: url('images/background.png');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    .closed-book-container {
+        width: 500px;
+        height: 650px;
+        background: linear-gradient(90deg, #6d4c2e 0%, #8B4513 5%, #a0653f 50%, #8B4513 95%, #6d4c2e 100%);
+        border-radius: 8px 15px 15px 8px;
+        box-shadow: 
+            -5px 0 10px rgba(0,0,0,0.3),
+            0 15px 50px rgba(0,0,0,0.5),
+            inset 0 0 30px rgba(0,0,0,0.2);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 40px;
+        border-left: 3px solid #5d3a1a;
+        border-right: 8px solid #4a2810;
+        transform-style: preserve-3d;
+        transition: all 0.8s ease;
+    }
+
+    .closed-book-container.opening {
+        animation: bookOpen 1.2s ease-in-out forwards;
+        transform-origin: left center;
+    }
+
+    .closed-book-container.flipping {
+        animation: bookFlip 1.2s ease-in-out forwards;
+    }
+
+    @keyframes bookOpen {
+        0% {
+            transform: perspective(2000px) rotateY(0deg);
+            opacity: 1;
+        }
+        100% {
+            transform: perspective(2000px) rotateY(-120deg);
+            opacity: 0;
+        }
+    }
+
+    @keyframes bookFlip {
+        0% {
+            transform: perspective(2000px) rotateY(0deg);
+            opacity: 1;
+        }
+        50% {
+            transform: perspective(2000px) rotateY(90deg);
+            opacity: 0.5;
+        }
+        100% {
+            transform: perspective(2000px) rotateY(180deg);
+            opacity: 0;
+        }
+    }
+
+    .closed-book-container::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 15px;
+        background: linear-gradient(to right, 
+            rgba(0,0,0,0.3) 0%,
+            transparent 100%
+        );
+        border-radius: 8px 0 0 8px;
+    }
+
+    .closed-book-container::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 5%;
+        bottom: 5%;
+        width: 2px;
+        background: repeating-linear-gradient(
+            to bottom,
+            #f5e6d3 0px,
+            #f5e6d3 2px,
+            transparent 2px,
+            transparent 4px
+        );
+    }
+
+    .book-spine-decoration {
+        position: absolute;
+        top: 40px;
+        bottom: 40px;
+        left: 20px;
+        width: 3px;
+        background: linear-gradient(to bottom,
+            transparent 0%,
+            #d4a574 10%,
+            #d4a574 90%,
+            transparent 100%
+        );
+    }
+
+    .book-spine-decoration::before,
+    .book-spine-decoration::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 20px;
+        height: 2px;
+        background: #d4a574;
+    }
+
+    .book-spine-decoration::before {
+        top: 0;
+    }
+
+    .book-spine-decoration::after {
+        bottom: 0;
+    }
+
+    .book-cover-title {
+        text-align: center;
+        color: #f5e6d3;
+        font-size: 48px;
+        font-weight: 700;
+        margin: 0 0 15px 0;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        position: relative;
+        z-index: 1;
+        letter-spacing: 2px;
+    }
+
+    .book-cover-subtitle {
+        text-align: center;
+        color: #d4a574;
+        font-size: 20px;
+        font-style: italic;
+        margin: 0 0 60px 0;
+        position: relative;
+        z-index: 1;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+
+    .decorative-emblem {
+        width: 100px;
+        height: 100px;
+        border: 3px solid #d4a574;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        color: #f5e6d3;
+        margin: 30px 0;
+        position: relative;
+        z-index: 1;
+        background: rgba(109, 76, 46, 0.3);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    .book-menu-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 100%;
+        max-width: 350px;
+        position: relative;
+        z-index: 1;
+        margin-top: 40px;
+    }
+
+    .book-menu-btn {
+        background: 
+            repeating-linear-gradient(
+                transparent,
+                transparent 28px,
+                #d4d4d4 28px,
+                #d4d4d4 29px
+            ),
+            linear-gradient(90deg, #ff6b6b 0px, #ff6b6b 4px, #fef8e8 4px);
+        border: none;
+        border-radius: 4px;
+        padding: 20px 25px 20px 40px;
+        font-size: 22px;
+        color: #2c2c2c;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 
+            2px 2px 5px rgba(0,0,0,0.2),
+            inset -1px -1px 2px rgba(0,0,0,0.1);
+        font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+        font-weight: 600;
+        text-align: left;
+        position: relative;
+        transform: rotate(-1deg);
+    }
+
+    .book-menu-btn:nth-child(2) {
+        transform: rotate(1deg);
+    }
+
+    .book-menu-btn::before {
+        content: '✓';
+        position: absolute;
+        left: 15px;
+        color: #ff6b6b;
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .book-menu-btn:hover {
+        transform: translateY(-2px) rotate(0deg) scale(1.03);
+        box-shadow: 
+            3px 3px 8px rgba(0,0,0,0.3),
+            inset -1px -1px 2px rgba(0,0,0,0.1);
+        background: 
+            repeating-linear-gradient(
+                transparent,
+                transparent 28px,
+                #d4d4d4 28px,
+                #d4d4d4 29px
+            ),
+            linear-gradient(90deg, #ff6b6b 0px, #ff6b6b 4px, #fffdf5 4px);
+    }
+
+    .book-menu-btn .icon {
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .book-footer {
+        text-align: center;
+        color: #d4a574;
+        font-size: 12px;
+        margin-top: 40px;
+        position: relative;
+        z-index: 1;
+        font-style: italic;
+    }
+
+    @media (max-width: 768px) {
+        .closed-book-container {
+            width: 90vw;
+            max-width: 400px;
+            height: auto;
+            min-height: 600px;
+            padding: 40px 30px;
+        }
+
+        .book-cover-title {
+            font-size: 36px;
+        }
+
+        .book-cover-subtitle {
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+
+        .decorative-emblem {
+            width: 80px;
+            height: 80px;
+            font-size: 36px;
+        }
+
+        .book-menu-btn {
+            padding: 15px 20px;
+            font-size: 18px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="closed-book-container">
+    <div class="book-spine-decoration"></div>
+    
+    <h1 class="book-cover-title">FaithQuest</h1>
+    <p class="book-cover-subtitle">A Bible Game for Kids!</p>
+    
+    <div class="decorative-emblem">✟</div>
+    
+    <div class="book-menu-buttons">
+        <a href="play.html" class="book-menu-btn" id="play-btn">
+            <span>Play</span>
+        </a>
+        
+        <a href="about.html" class="book-menu-btn" id="about-btn">
+            <span>About</span>
+        </a>
+    </div>
+    
+    <div class="book-footer">
+        <p>Faithquest 2025</p>
+    </div>
+</div>
+
+<script>
+    document.getElementById('play-btn').addEventListener('click', function(e) {
+        e.preventDefault();
+        const book = document.querySelector('.closed-book-container');
+        book.classList.add('opening');
+        
+        setTimeout(function() {
+            window.location.href = 'play.html';
+        }, 1200);
+    });
+
+    document.getElementById('about-btn').addEventListener('click', function(e) {
+        e.preventDefault();
+        const book = document.querySelector('.closed-book-container');
+        book.classList.add('flipping');
+        
+        setTimeout(function() {
+            window.location.href = 'about.html';
+        }, 1200);
+    });
+</script>
+
+</body>
+</html>

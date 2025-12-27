@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FaithQuest - Settings</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    .book-container {
+        width: 90vw;
+        max-width: 1000px;
+        height: 85vh;
+        max-height: 700px;
+        background: linear-gradient(90deg, #8B7355 0%, #f5e6d3 2%, #f5e6d3 48%, #d4c4a8 50%, #f5e6d3 52%, #f5e6d3 98%, #8B7355 100%);
+        border-radius: 12px;
+        border: 20px solid #8B4513;
+        border-left-width: 30px;
+        border-right-width: 30px;
+        box-shadow: 0 15px 50px rgba(0,0,0,0.4), inset 0 0 20px rgba(139,115,85,0.1);
+        display: flex;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .book-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 3px;
+        background: linear-gradient(to bottom, transparent, #8B7355 10%, #8B7355 90%, transparent);
+        transform: translateX(-50%);
+        box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        z-index: 10;
+    }
+
+    .book-page {
+        flex: 1;
+        background: #faf8f3;
+        padding: 50px 40px;
+        position: relative;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .book-page::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 24px,
+            rgba(200,180,150,0.08) 24px,
+            rgba(200,180,150,0.08) 25px
+        );
+        pointer-events: none;
+    }
+
+    .book-title {
+        text-align: center;
+        color: #2c1810;
+        font-size: 32px;
+        font-weight: 700;
+        margin: 0 0 40px 0;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        position: relative;
+        z-index: 1;
+        border-bottom: 2px solid #d4c4a8;
+        padding-bottom: 15px;
+    }
+
+    .settings-group {
+        margin: 25px 0;
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 500px;
+    }
+
+    .settings-group label {
+        display: block;
+        font-size: 18px;
+        color: #2c1810;
+        margin-bottom: 12px;
+        font-weight: 600;
+    }
+
+    .slider {
+        width: 100%;
+        height: 8px;
+        border-radius: 5px;
+        background: #d4c4a8;
+        outline: none;
+        opacity: 0.9;
+        transition: opacity 0.2s;
+        margin: 10px 0;
+    }
+
+    .slider:hover {
+        opacity: 1;
+    }
+
+    .slider::-webkit-slider-thumb {
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #8B7355;
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #8B7355;
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .settings-group span {
+        font-size: 16px;
+        color: #5d4e37;
+        font-weight: 600;
+        margin-left: 10px;
+    }
+
+    .toggle-btn {
+        background: #4caf50;
+        border: 2px solid #2c1810;
+        border-radius: 8px;
+        padding: 12px 30px;
+        font-size: 18px;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 600;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .toggle-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+    }
+
+    .book-menu-btn {
+        background: linear-gradient(135deg, #e8dcc8 0%, #d4c4a8 100%);
+        border: 2px solid #8B7355;
+        border-radius: 8px;
+        padding: 18px 25px;
+        font-size: 18px;
+        color: #2c1810;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 600;
+        margin-top: 40px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .book-menu-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+        background: linear-gradient(135deg, #d4c4a8 0%, #c4b498 100%);
+    }
+
+    @media (max-width: 1024px) {
+        .book-container {
+            width: 95vw;
+            height: auto;
+            flex-direction: column;
+        }
+
+        .book-page {
+            padding: 30px 25px;
+        }
+
+        .book-container::before {
+            display: none;
+        }
+
+        .book-title {
+            font-size: 24px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="book-container">
+    <div class="book-page">
+        <h1 class="book-title">⚙️ Settings</h1>
+        
+        <div class="settings-group">
+            <label>🔊 Sound Volume:</label>
+            <input type="range" id="volume-slider" min="0" max="100" value="100" class="slider">
+            <span id="volume-display">100%</span>
+        </div>
+        
+        <div class="settings-group">
+            <label>🎤 Voice Speed:</label>
+            <input type="range" id="speed-slider" min="50" max="150" value="85" class="slider">
+            <span id="speed-display">85%</span>
+        </div>
+        
+        <div class="settings-group">
+            <label>🎵 Background Music:</label>
+            <button class="toggle-btn" id="music-toggle" onclick="toggleMusic()">ON</button>
+        </div>
+        
+        <button class="book-menu-btn" onclick="backToMenu()">
+            <span>← Back to Menu</span>
+        </button>
+    </div>
+</div>
+
+<script>
+    function backToMenu() {
+        window.location.href = 'index.html';
+    }
+    
+    function toggleMusic() {
+        const btn = document.getElementById('music-toggle');
+        btn.textContent = btn.textContent === 'ON' ? 'OFF' : 'ON';
+        btn.style.backgroundColor = btn.textContent === 'ON' ? '#4caf50' : '#ccc';
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        const volumeSlider = document.getElementById('volume-slider');
+        const speedSlider = document.getElementById('speed-slider');
+        
+        if (volumeSlider) {
+            volumeSlider.addEventListener('input', function() {
+                document.getElementById('volume-display').textContent = this.value + '%';
+            });
+        }
+        
+        if (speedSlider) {
+            speedSlider.addEventListener('input', function() {
+                document.getElementById('speed-display').textContent = this.value + '%';
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

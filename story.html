@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FaithQuest - Story Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/brython@3.9.5/brython.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/brython@3.9.5/brython_stdlib.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body onload="brython()" style="background-color: white; margin: 0; padding: 0;">
+
+<style>
+    body { background-color: white !important; }
+    #game-screen { background-color: white !important; }
+</style>
+
+<script>
+window.addEventListener('error', (ev) => {
+    try {
+        const msg = (ev && ev.message) ? ev.message : String(ev);
+        let overlay = document.getElementById('error-overlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'error-overlay';
+            Object.assign(overlay.style, {
+                position: 'fixed', left: '10px', right: '10px', top: '10px', padding: '12px',
+                background: 'rgba(255,200,200,0.98)', color: '#600', border: '2px solid #900', zIndex: 99999,
+                fontSize: '14px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between'
+            });
+            const closeBtn = document.createElement('button');
+            closeBtn.textContent = 'Dismiss';
+            Object.assign(closeBtn.style, { marginLeft: '12px', background: '#900', color:'#fff', border:'none', padding:'6px 10px', borderRadius:'6px', cursor:'pointer' });
+            closeBtn.addEventListener('click', () => { overlay.style.display = 'none'; overlay.style.pointerEvents = 'none'; });
+            const inner = document.createElement('div');
+            inner.id = 'error-overlay-inner';
+            inner.style.flex = '1 1 auto';
+            overlay.appendChild(inner);
+            overlay.appendChild(closeBtn);
+            overlay.style.pointerEvents = 'auto';
+            document.body.appendChild(overlay);
+        }
+        const inner = document.getElementById('error-overlay-inner');
+        if (inner) inner.textContent = 'Runtime error: ' + msg;
+        console.error(ev.error || ev.message || ev);
+    } catch (e) { console.error(e); }
+});
+
+window.addEventListener('unhandledrejection', (ev) => {
+    try {
+        const msg = (ev && ev.reason) ? (ev.reason.message || String(ev.reason)) : 'Unhandled rejection';
+        let overlay = document.getElementById('error-overlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'error-overlay';
+            Object.assign(overlay.style, {
+                position: 'fixed', left: '10px', right: '10px', top: '10px', padding: '12px',
+                background: 'rgba(255,200,200,0.98)', color: '#600', border: '2px solid #900', zIndex: 99999,
+                fontSize: '14px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between'
+            });
+            const closeBtn = document.createElement('button');
+            closeBtn.textContent = 'Dismiss';
+            Object.assign(closeBtn.style, { marginLeft: '12px', background: '#900', color:'#fff', border:'none', padding:'6px 10px', borderRadius:'6px', cursor:'pointer' });
+            closeBtn.addEventListener('click', () => { overlay.style.display = 'none'; overlay.style.pointerEvents = 'none'; });
+            const inner = document.createElement('div');
+            inner.id = 'error-overlay-inner';
+            inner.style.flex = '1 1 auto';
+            overlay.appendChild(inner);
+            overlay.appendChild(closeBtn);
+            overlay.style.pointerEvents = 'auto';
+            document.body.appendChild(overlay);
+        }
+        const inner2 = document.getElementById('error-overlay-inner');
+        if (inner2) inner2.textContent = 'Unhandled rejection: ' + msg;
+        console.error(ev.reason || ev);
+    } catch (e) { console.error(e); }
+});
+</script>
+
+<!-- Game Screen -->
+<div id="game-screen" style="background-color: white;">
+
+    <div class="timeline" id="timeline"></div>
+
+    <div class="container">
+        <div class="card scene">
+            <div class="scene-left">
+                <img id="image" src="">
+            </div>
+
+            <div class="scene-right">
+                <h2 id="story-title" class="story-title" style="margin:0 0 16px 0; font-size:32px; color:#2c1810; font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive, sans-serif; font-weight: 700; text-align: center; border-bottom: 2px solid #d4c4a8; padding-bottom: 10px;"></h2>
+                <div class="dialog-box">
+                    <div class="speaker-row"><div id="speaker-avatar" class="speaker-avatar"></div><span id="speaker-name"></span></div>
+                    <div id="story"></div>
+                    <div id="scripture" class="scroll-scripture"></div>
+                </div>
+
+                <div class="hud-actions">
+                    <button id="voice-toggle" class="voice-icon" title="Toggle narration">🔊</button>
+                    <div id="choices"></div>
+                    <button class="back-menu-btn" onclick="closeBook()">
+                        <span>← Close Book</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pause Menu -->
+<div id="pause-menu" class="menu-screen" style="display:none;">
+    <div class="menu-container">
+        <div class="menu-header">
+            <h1>⏸️ Game Paused</h1>
+        </div>
+        
+        <div class="menu-buttons">
+            <button class="menu-btn play-btn" onclick="resumeGame()">
+                <span class="btn-icon">▶️</span> Resume
+            </button>
+            <button class="menu-btn quit-btn" onclick="quitToMenu()">
+                <span class="btn-icon">🏠</span> Back to Play Menu
+            </button>
+        </div>
+    </div>
+</div>
+
+<script type="text/python" src="story.py"></script>
+<script>
+    function pauseGame() {
+        speechSynthesis.cancel();
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('pause-menu').style.display = 'block';
+    }
+    
+    function resumeGame() {
+        document.getElementById('pause-menu').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'block';
+    }
+    
+    function quitToMenu() {
+        speechSynthesis.cancel();
+        window.location.href = 'play.html';
+    }
+
+    function callWhenReady(fnName, args = [], timeout = 5000, interval = 100) {
+        const start = Date.now();
+        return new Promise((resolve, reject) => {
+            function tryCall() {
+                const fn = window[fnName];
+                if (typeof fn === 'function') {
+                    try {
+                        const res = fn.apply(window, args);
+                        resolve(res);
+                        return;
+                    } catch (e) {
+                        console.error(fnName + ' threw:', e);
+                        reject(e);
+                        return;
+                    }
+                }
+                if (Date.now() - start > timeout) {
+                    console.error('Timed out waiting for', fnName);
+                    reject(new Error('timeout'));
+                    return;
+                }
+                setTimeout(tryCall, interval);
+            }
+            tryCall();
+        });
+    }
+    
+    let isPlaying = false;
+    let availableVoices = [];
+
+    function loadVoices() {
+        availableVoices = speechSynthesis.getVoices() || [];
+        speechSynthesis.addEventListener('voiceschanged', () => {
+            availableVoices = speechSynthesis.getVoices() || [];
+        });
+    }
+
+    function ensureVoicesLoaded(timeout = 800) {
+        return new Promise(resolve => {
+            availableVoices = speechSynthesis.getVoices() || [];
+            if (availableVoices.length) return resolve(availableVoices);
+            function handler() {
+                availableVoices = speechSynthesis.getVoices() || [];
+                speechSynthesis.removeEventListener('voiceschanged', handler);
+                resolve(availableVoices);
+            }
+            speechSynthesis.addEventListener('voiceschanged', handler);
+            setTimeout(() => {
+                availableVoices = speechSynthesis.getVoices() || [];
+                speechSynthesis.removeEventListener('voiceschanged', handler);
+                resolve(availableVoices);
+            }, timeout);
+        });
+    }
+
+    try { loadVoices(); } catch (e) { }
+
+    function stopNarration() {
+        try { speechSynthesis.cancel(); } catch (e) {}
+        isPlaying = false;
+        const voiceBtn = document.getElementById('voice-toggle');
+        if (voiceBtn) {
+            voiceBtn.textContent = '🔊';
+            voiceBtn.classList.remove('muted');
+        }
+        const speakerEl = document.getElementById('speaker-name');
+        const avatarEl = document.getElementById('speaker-avatar');
+        if (speakerEl) speakerEl.textContent = '';
+        if (avatarEl) avatarEl.textContent = '';
+    }
+
+    document.addEventListener('click', async function(e) {
+        if (e.target && e.target.id === 'voice-toggle') {
+            const btn = e.target;
+            const storyText = document.getElementById('story').textContent;
+            const scriptureText = document.getElementById('scripture').textContent;
+            
+            if (!storyText) return;
+            
+            // Check current icon state: if showing mute icon (🔇), stop reading
+            if (btn.textContent.includes('🔇') || isPlaying) {
+                speechSynthesis.cancel();
+                isPlaying = false;
+                btn.textContent = '🔊';
+                btn.classList.remove('muted');
+                return;
+            }
+            
+            // If showing voice icon (🔊), start reading
+            btn.textContent = '🔇';
+            btn.classList.add('muted');
+            isPlaying = true;
+            
+            try {
+                await ensureVoicesLoaded();
+                const voices = availableVoices.length ? availableVoices : (speechSynthesis.getVoices() || []);
+
+                function parseDialogue(text) {
+                    const segments = [];
+                    if (!text) return segments;
+                    const pattern = /([A-Za-z][A-Za-z0-9\s]+):/g;
+                    let match;
+                    const markers = [];
+                    while ((match = pattern.exec(text)) !== null) {
+                        markers.push({ name: match[1].trim(), index: match.index });
+                    }
+                    if (markers.length === 0) {
+                        return [{ speaker: 'Narrator', text: text.trim() }];
+                    }
+                    for (let i = 0; i < markers.length; i++) {
+                        const start = markers[i].index + markers[i].name.length + 1;
+                        const end = (i + 1 < markers.length) ? markers[i + 1].index : text.length;
+                        const segText = text.slice(start, end).trim();
+                        if (segText) segments.push({ speaker: markers[i].name, text: segText });
+                    }
+                    return segments;
+                }
+
+                function getVoiceForSpeaker(name, voices) {
+                    if (!voices || !voices.length) return null;
+                    const lname = (name || '').toLowerCase();
+                    let female = voices.find(v => /female/i.test(v.name));
+                    let male = voices.find(v => /male/i.test(v.name));
+                    if (!female) female = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) || voices[0];
+                    if (!male) male = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en') && v.name !== (female && female.name)) || (voices.find(v=>v.name!== (female&&female.name)) || female);
+
+                    if (lname.includes('mary') || lname.includes('maria') || lname.includes('woman') || lname.includes('angel')) return female;
+                    if (lname.includes('jesus') || lname.includes('man') || lname.includes('joseph') || lname.includes('wise') || lname.includes('magi')) return male;
+                    return (name.length % 2 === 0) ? female : male;
+                }
+
+                function setSpeakerAvatar(name) {
+                    const avatarEl = document.getElementById('speaker-avatar');
+                    if (!avatarEl) return;
+                    const label = (name || 'N').trim();
+                    const parts = label.split(/\s+/).filter(Boolean);
+                    let initials = parts.length > 1 ? (parts[0][0] + parts[parts.length-1][0]) : (parts[0] ? parts[0][0] : 'N');
+                    initials = initials.toUpperCase();
+
+                    let hash = 0; for (let i=0;i<label.length;i++) hash = label.charCodeAt(i) + ((hash<<5)-hash);
+                    const hue = Math.abs(hash) % 360;
+                    avatarEl.style.background = `hsl(${hue} 65% 45%)`;
+                    avatarEl.textContent = initials;
+                }
+
+                const originalStory = storyText;
+                const originalImageSrc = (document.getElementById('image') ? document.getElementById('image').src : null);
+                const segments = parseDialogue(storyText);
+
+                // Don't read scripture verses - removed this block
+                // if (segments.length === 1 && segments[0].speaker === 'Narrator' && scriptureText && scriptureText.trim()) {
+                //     segments.push({ speaker: 'Scripture', text: scriptureText.trim() });
+                // }
+
+                const speakerEl = document.getElementById('speaker-name');
+
+                for (const seg of segments) {
+                    if (!isPlaying) break;
+                    if (speakerEl) speakerEl.textContent = seg.speaker;
+                    setSpeakerAvatar(seg.speaker);
+
+                    const v = getVoiceForSpeaker(seg.speaker, voices);
+
+                    await new Promise(resolve => {
+                        try {
+                            const u = new SpeechSynthesisUtterance(seg.text);
+                            if (v) u.voice = v;
+                            u.rate = 0.88;
+                            u.pitch = seg.speaker.toLowerCase().includes('mary') ? 1.05 : 1.0;
+                            u.volume = 1.0;
+                            let finished = false;
+                            u.onend = () => { finished = true; resolve(); };
+                            u.onerror = () => { finished = true; resolve(); };
+                            try { speechSynthesis.cancel(); } catch (e) {}
+                            speechSynthesis.speak(u);
+
+                            const check = setInterval(() => {
+                                if (!isPlaying) {
+                                    clearInterval(check);
+                                    if (!finished) {
+                                        try { speechSynthesis.cancel(); } catch (e) {}
+                                        resolve();
+                                    }
+                                }
+                            }, 60);
+                        } catch (e) { console.error(e); resolve(); }
+                    });
+
+                    await new Promise(r => setTimeout(r, 220));
+                }
+
+                const currentImageSrc = (document.getElementById('image') ? document.getElementById('image').src : null);
+                if (currentImageSrc === originalImageSrc) {
+                    if (document.getElementById('story')) document.getElementById('story').textContent = originalStory;
+                }
+
+                const speakerEl2 = document.getElementById('speaker-name');
+                if (speakerEl2) speakerEl2.textContent = '';
+                const avatarEl2 = document.getElementById('speaker-avatar');
+                if (avatarEl2) avatarEl2.textContent = '';
+
+                isPlaying = false;
+                if (btn) {
+                    btn.textContent = '🔊';
+                    btn.style.backgroundColor = '';
+                    btn.disabled = false;
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                isPlaying = false;
+                btn.textContent = '🔊';
+                btn.style.backgroundColor = '';
+                btn.disabled = false;
+            }
+        }
+    });
+
+    // Auto-scroll timeline
+    (function() {
+        const timeline = document.getElementById('timeline');
+        if (!timeline) return;
+
+        function scrollActive(el) {
+            if (!el) return;
+            el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+
+        const childObserver = new MutationObserver(mutations => {
+            for (const m of mutations) {
+                if (m.type === 'attributes' && m.attributeName === 'class') {
+                    const target = m.target;
+                    if (target.classList && target.classList.contains('active')) {
+                        scrollActive(target);
+                        try { stopNarration(); } catch (e) {}
+                    }
+                }
+            }
+        });
+
+        function observeChildren() {
+            childObserver.disconnect();
+            Array.from(timeline.children).forEach(child => {
+                childObserver.observe(child, { attributes: true });
+            });
+        }
+
+        const listObserver = new MutationObserver(() => observeChildren());
+        listObserver.observe(timeline, { childList: true });
+
+        observeChildren();
+
+        const initial = timeline.querySelector('.active');
+        if (initial) scrollActive(initial);
+    })();
+
+    // Initialize story mode on page load
+    window.gameMode = 'stories';
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(() => {
+            callWhenReady('show').catch(err => {
+                console.error('Failed to start story mode:', err);
+            });
+        }, 500);
+    });
+
+    // Close book function - stop narration and return to menu
+    function closeBook() {
+        // Stop narration completely
+        isPlaying = false;
+        try {
+            speechSynthesis.cancel();
+            const voiceBtn = document.getElementById('voice-toggle');
+            if (voiceBtn) {
+                voiceBtn.textContent = '🔊';
+                voiceBtn.classList.remove('muted');
+            }
+        } catch (e) {
+            console.error('Error stopping narration:', e);
+        }
+        
+        // Add closing animation
+        const card = document.querySelector('.card');
+        if (card) {
+            card.classList.add('book-closing');
+        }
+        
+        setTimeout(function() {
+            window.location.href = 'index.html';
+        }, 1000);
+    }
+</script>
+
+</body>
+</html>
